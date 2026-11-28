@@ -1,19 +1,15 @@
-import express, {
-  type Application,
-  type Request,
-  type Response,
-} from "express";
-const app: Application = express();
-const port = 8000;
+import app from "./app.js";
+import config from "./config/index.js";
+const port = config.port
 
-app.get("/", (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "This is the root route",
-    author: "Ruhit Paul",
-  });
-});
+const main = async () => {
+  try {
+    app.listen(port, () => {
+      console.log(`The express server is running on the port: ${port}`);
+    });
+  } catch (error) {
+    console.error("Failed to Connect Server", error);
+  }
+};
 
-app.listen(port, () => {
-  console.log(`The express server is running on the port: ${port}`);
-});
+main();
