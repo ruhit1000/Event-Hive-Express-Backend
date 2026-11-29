@@ -48,7 +48,40 @@ const getAllEventsFromDB = async (search?: string) => {
   return result.rows;
 };
 
+const getSingleEventFromDB = async (id: number) => {
+  const result = await pool.query(
+    `
+    SELECT e.id, e.title, e.description, e.category, e.date, e.location,
+           e.total_seats, e.available_seats, e.price, e.organizer_id,
+           e.created_at, e.updated_at,
+           u.name  AS organizer_name,
+           u.email AS organizer_email
+    FROM events e
+    JOIN users u ON u.id = e.organizer_id
+    WHERE e.id = $1
+    `,
+    [id],
+  );
+
+  if (result.rowCount === 0) return null;
+
+  const { organizer_name, organizer_email, created_at, updated_at, ...event } =
+    result.rows[0];
+
+  return {
+    ...event,
+    organizer: {
+      id: event.organizer_id,
+      name: organizer_name,
+      email: organizer_email,
+    },
+    created_at,
+    updated_at,
+  };
+};
+
 export const eventService = {
   addNewEventToDB,
   getAllEventsFromDB,
+  getSingleEventFromDB,
 };
