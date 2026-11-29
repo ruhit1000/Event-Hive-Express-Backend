@@ -4,3 +4,8 @@ export interface AuthPayload {
   password: string;
   role?: string;
 }
+
+export interface LoginPayoad {
+  email: string;
+  password: string;
+}
