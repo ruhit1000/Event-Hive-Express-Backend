@@ -7,6 +7,7 @@ const app: Application = express();
 import cors from "cors";
 import { authRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 
 const corsOption = {
   origin: [],
@@ -26,5 +27,8 @@ app.get("/", (req: Request, res: Response) => {
     author: "Ruhit Paul",
   });
 });
+
+// Global Error Handling Middleware
+app.use(globalErrorHandler);
 
 export default app;
