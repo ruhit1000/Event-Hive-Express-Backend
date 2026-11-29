@@ -3,6 +3,7 @@ import { pool } from "../../db";
 import { AuthPayload, LoginPayoad } from "./auth.interface";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import AppError from "../../utils/AppError";
 
 const registerUserToDB = async (payload: AuthPayload) => {
   const { name, email, password, role } = payload;
@@ -21,10 +22,6 @@ const registerUserToDB = async (payload: AuthPayload) => {
 };
 
 const loginUser = async (payload: LoginPayoad) => {
-  // Check if the user exist
-  // Check if the password match
-  // If pass all these steps then generate token
-
   const { email, password } = payload;
 
   const user = await pool.query(
@@ -33,27 +30,28 @@ const loginUser = async (payload: LoginPayoad) => {
     `,
     [email],
   );
+
   if (user.rowCount === 0) {
-    throw new Error("Invalid Credentials!!");
+    throw new AppError(401, "Invalid email or password");
   }
 
-  const matchPassword = await bcrypt.compare(password, user.rows[0].password);
+  const matchPassword = await bcrypt.compare(password, user.rows[0]!.password);
   if (!matchPassword) {
-    throw new Error("Invalid Credentials!!");
+    throw new AppError(401, "Invalid email or password");
   }
 
   const jwtPayload = {
-    id: user.rows[0].id,
-    role: user.rows[0].role,
+    id: user.rows[0]!.id,
+    role: user.rows[0]!.role,
   };
 
   const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
     expiresIn: config.jwt_expires_in,
   });
 
-  delete user.rows[0].password;
+  const { password: _pwd, ...userWithoutPassword } = user.rows[0]!;
 
-  return { accessToken, user: user.rows[0] };
+  return { token: accessToken, user: userWithoutPassword };
 };
 
 export const authServices = {

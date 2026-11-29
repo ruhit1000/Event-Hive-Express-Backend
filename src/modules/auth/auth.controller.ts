@@ -1,6 +1,7 @@
 import type { Response, Request } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { authServices } from "./auth.service";
+import AppError from "../../utils/AppError";
 
 const registerUser = async (req: Request, res: Response) => {
   try {
@@ -8,56 +9,58 @@ const registerUser = async (req: Request, res: Response) => {
     sendResponse(res, {
       statusCode: 201,
       success: true,
-      message: "User Created Successfully",
-      data: user
+      message: "User registered successfully",
+      data: user,
     });
   } catch (error: any) {
     if (error.code === "23505") {
-      sendResponse(res, {
+      return sendResponse(res, {
         statusCode: 409,
         success: false,
         message: "Email already exists",
       });
-      return;
     }
     if (error.code === "23514") {
-      sendResponse(res, {
+      return sendResponse(res, {
         statusCode: 400,
         success: false,
         message: "Role must be attendee or organizer",
       });
-      return;
     }
     sendResponse(res, {
       statusCode: 500,
       success: false,
-      message: error?.message,
-      error: error,
+      message: "Internal server error",
     });
   }
 };
 
-const loginUser = async(req: Request, res: Response)=> {
+const loginUser = async (req: Request, res: Response) => {
   try {
-    const result= await authServices.loginUser(req.body)
+    const result = await authServices.loginUser(req.body);
     sendResponse(res, {
       statusCode: 200,
       success: true,
-      message: "Login Successfull",
-      data: result
-    })
-    
-  } catch (error: any) {
+      message: "Login successful",
+      data: result,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return sendResponse(res, {
+        statusCode: error.statusCode,
+        success: false,
+        message: error.message,
+      });
+    }
     sendResponse(res, {
       statusCode: 500,
       success: false,
-      message: error?.message,
-      error: error,
-    })
+      message: "Internal server error",
+    });
   }
-}
+};
 
 export const authController = {
   registerUser,
-  loginUser
+  loginUser,
 };

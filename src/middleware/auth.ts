@@ -34,9 +34,9 @@ const auth = (...roles: Role[]) => {
       }
       if (roles.length && !roles.includes(result.rows[0].role)) {
         return sendResponse(res, {
-          statusCode: 401,
+          statusCode: 403,
           success: false,
-          message: "Unauthorized Access",
+          message: "Forbidden: You do not have permission to access this resource",
         });
       }
 
