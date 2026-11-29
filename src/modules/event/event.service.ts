@@ -204,7 +204,6 @@ const deleteEventFromDB = async(id: number, userId: number) => {
 }
 
 
-
 export const eventService = {
   addNewEventToDB,
   getAllEventsFromDB,
