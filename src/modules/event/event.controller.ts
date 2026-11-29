@@ -4,9 +4,14 @@ import { eventService } from "./event.service";
 
 const addNewEvent = async (req: Request, res: Response) => {
   try {
-    // const event = await eventService.addNewEventToDB(req.body) 
-    console.log("Event POST API Hited")
-    // console.log(req.user)
+    const event = await eventService.addNewEventToDB(req.body, req.user!.id);
+
+    sendResponse(res, {
+      statusCode: 201,
+      success: true,
+      message: "Event created successfully",
+      data: event,
+    });
   } catch (error: any) {
     sendResponse(res, {
       statusCode: 500,
