@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { eventService } from "./event.service";
 import parseId from "../../utils/parseId";
+import AppError from "../../utils/AppError";
 
 const addNewEvent = async (req: Request, res: Response) => {
   try {
@@ -48,7 +49,7 @@ const getAllEvents = async (req: Request, res: Response) => {
   }
 };
 
-const getEventByID = async (req: Request, res: Response) => {
+const getSingleEvent = async (req: Request, res: Response) => {
   try {
     const id = parseId(req.params.id);
 
@@ -85,8 +86,46 @@ const getEventByID = async (req: Request, res: Response) => {
   }
 };
 
+const updateEvent = async (req: Request, res: Response) => {
+  try {
+    const id = parseId(req.params.id);
+
+    if (id === null) {
+      return sendResponse(res, {
+        statusCode: 400,
+        success: false,
+        message: "Invalid event id",
+      });
+    }
+
+    const event = await eventService.updateEventInDB(id, req.user!.id, req.body);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event updated successfully",
+      data: event,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return sendResponse(res, {
+        statusCode: error.statusCode,
+        success: false,
+        message: error.message,
+      });
+    }
+
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
 export const eventController = {
   addNewEvent,
   getAllEvents,
-  getEventByID,
+  getSingleEvent,
+  updateEvent,
 };

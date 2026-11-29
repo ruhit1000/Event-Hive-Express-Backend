@@ -1,4 +1,6 @@
 import { pool } from "../../db";
+import { UPDATABLE_FIELDS } from "../../types";
+import AppError from "../../utils/AppError";
 import { IEvent } from "./event.interface";
 
 const addNewEventToDB = async (payload: IEvent, organizerId: number) => {
@@ -80,8 +82,88 @@ const getSingleEventFromDB = async (id: number) => {
   };
 };
 
+const updateEventInDB = async (
+  id: number,
+  userId: number,
+  payload: Partial<IEvent>,
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const found = await client.query(
+      `SELECT organizer_id FROM events WHERE id = $1 FOR UPDATE`,
+      [id],
+    );
+
+    if (found.rowCount === 0) throw new AppError(404, "Event not found");
+    if (found.rows[0].organizer_id !== userId) {
+      throw new AppError(403, "You can only update your own events");
+    }
+
+    const sets: string[] = [];
+    const values: unknown[] = [];
+
+    for (const field of UPDATABLE_FIELDS) {
+      if (payload[field] !== undefined) {
+        values.push(payload[field]);
+        sets.push(`${field} = $${values.length}`);
+      }
+    }
+
+    if (sets.length === 0)
+      throw new AppError(400, "At least one field is required");
+
+    // Seat rule: available_seats = new_total - confirmed tickets sold
+    if (payload.total_seats !== undefined) {
+      const soldResult = await client.query(
+        `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+         FROM bookings
+         WHERE event_id = $1 AND status = 'confirmed'`,
+        [id],
+      );
+
+      const available = payload.total_seats - soldResult.rows[0].sold;
+
+      if (available < 0) {
+        throw new AppError(
+          400,
+          "total_seats cannot be lower than tickets already sold",
+        );
+      }
+
+      values.push(available);
+      sets.push(`available_seats = $${values.length}`);
+    }
+
+    values.push(id);
+
+    const result = await client.query(
+      `
+      UPDATE events
+      SET ${sets.join(", ")}
+      WHERE id = $${values.length}
+      RETURNING id, title, description, category, date, location,
+                total_seats, available_seats, price, organizer_id,
+                created_at, updated_at
+      `,
+      values,
+    );
+
+    await client.query("COMMIT");
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export const eventService = {
   addNewEventToDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
+  updateEventInDB,
 };
