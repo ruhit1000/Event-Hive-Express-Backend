@@ -98,7 +98,11 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    const event = await eventService.updateEventInDB(id, req.user!.id, req.body);
+    const event = await eventService.updateEventInDB(
+      id,
+      req.user!.id,
+      req.body,
+    );
 
     sendResponse(res, {
       statusCode: 200,
@@ -123,9 +127,46 @@ const updateEvent = async (req: Request, res: Response) => {
   }
 };
 
+const deleteEvent = async (req: Request, res: Response) => {
+  try {
+    const id = parseId(req.params.id);
+
+    if (id === null) {
+      return sendResponse(res, {
+        statusCode: 400,
+        success: false,
+        message: "Invalid event id",
+      });
+    }
+
+    await eventService.deleteEventFromDB(id, req.user!.id);
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event Deleted Successfully",
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return sendResponse(res, {
+        statusCode: error.statusCode,
+        success: false,
+        message: error.message,
+      });
+    }
+
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
 export const eventController = {
   addNewEvent,
   getAllEvents,
   getSingleEvent,
   updateEvent,
+  deleteEvent,
 };

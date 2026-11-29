@@ -5,12 +5,13 @@ const port = config.port
 
 const main = async () => {
   try {
-    initDB()
+    await initDB()
     app.listen(port, () => {
       console.log(`The express server is running on the port: ${port}`);
     });
   } catch (error) {
     console.error("Failed to Connect Server", error);
+    process.exit(1);
   }
 };
 
