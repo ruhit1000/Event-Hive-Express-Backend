@@ -8,7 +8,11 @@ import { Role } from "../types";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = req.headers.authorization;
+      const authHeader = req.headers.authorization;
+      const token = authHeader?.startsWith("Bearer ")
+        ? authHeader.slice(7).trim()
+        : authHeader?.trim();
+
       if (!token) {
         return sendResponse(res, {
           statusCode: 401,
@@ -16,7 +20,17 @@ const auth = (...roles: Role[]) => {
           message: "Unauthorized Access",
         });
       }
-      const decode = jwt.verify(token, config.jwt_secret) as JwtPayload;
+
+      let decode: JwtPayload;
+      try {
+        decode = jwt.verify(token, config.jwt_secret) as JwtPayload;
+      } catch {
+        return sendResponse(res, {
+          statusCode: 401,
+          success: false,
+          message: "Unauthorized Access",
+        });
+      }
 
       const result = await pool.query(
         `
