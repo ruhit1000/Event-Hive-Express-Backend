@@ -1,7 +1,7 @@
 import config from "../../config";
 import { pool } from "../../db";
 import { AuthPayload, LoginPayoad } from "./auth.interface";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import AppError from "../../utils/AppError";
 
