@@ -9,7 +9,7 @@ A scalable, modular REST API backend for managing community events, ticket reser
 | Resource | URL |
 | :--- | :--- |
 | **GitHub Repository** | https://github.com/ruhit1000/Event-Hive-Express-Backend |
-| **Live Deployment** | https://event-hive-sooty.vercel.app |
+| **Live Deployment** | https://event-hive-zeta-kohl.vercel.app/ |
 | **Interview Video** | `Coming soon` |
 
 ---
@@ -146,7 +146,7 @@ JWT_EXPIRES_IN=7d
 
 ## 🌐 API Endpoints
 
-> **Base URL:** `https://event-hive-sooty.vercel.app/api/v1` (Local: `http://localhost:8000/api/v1`)  
+> **Base URL:** `https://event-hive-zeta-kohl.vercel.app/api/v1` (Local: `http://localhost:8000/api/v1`)
 > **Auth Header:** `Authorization: Bearer <token>` or `Authorization: <token>`
 
 ---
